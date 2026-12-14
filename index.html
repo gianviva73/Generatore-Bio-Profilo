@@ -1,0 +1,776 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:,">
+<title>Generatore Bio Profilo — Digital Creator Lab</title>
+<style>
+  * { box-sizing: border-box; }
+  :root{
+    --bg:#0a0a0a; --panel:#141310; --panel2:#1b1913; --line:#332c1a;
+    --gold:#d4af37; --gold2:#f0d47a; --text:#f5f1e6; --muted:#b8b09a;
+    --field:#ffffff; --field-text:#111111; --ok:#7fc97f; --err:#e88a8a;
+  }
+  html{ -webkit-text-size-adjust:100%; }
+  body{
+    margin:0; background:var(--bg); color:var(--text);
+    font-family:"Avenir Next","Segoe UI",system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif;
+    line-height:1.5;
+    padding-bottom:max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));
+  }
+  .wrap{ max-width:1180px; margin:0 auto; padding:20px 16px 48px; }
+  header{ text-align:center; padding:18px 8px 6px; }
+  .brand{ letter-spacing:.28em; font-size:.72rem; font-weight:700; color:var(--gold); text-transform:uppercase; }
+  h1{
+    font-family:Georgia,"Times New Roman",serif; font-weight:600;
+    font-size:clamp(1.9rem,6vw,3rem); margin:.35rem 0 .4rem; color:var(--gold2);
+    letter-spacing:.01em;
+  }
+  .subtitle{ color:var(--muted); max-width:560px; margin:0 auto; font-size:1rem; }
+  .langbar{ display:flex; justify-content:center; gap:8px; margin:18px 0 4px; }
+  .langbar button{
+    min-height:44px; padding:8px 22px; border-radius:999px; cursor:pointer;
+    background:transparent; color:var(--muted); border:1px solid var(--line);
+    font:inherit; font-weight:600;
+  }
+  .langbar button[aria-pressed="true"]{ background:var(--gold); color:#141005; border-color:var(--gold); }
+  .layout{ display:grid; grid-template-columns:1fr; gap:22px; margin-top:22px; align-items:start; }
+  @media (min-width:920px){
+    .layout{ grid-template-columns:400px 1fr; }
+    .formcard{ position:sticky; top:16px; }
+  }
+  .card{
+    background:var(--panel); border:1px solid var(--line); border-radius:18px;
+    padding:22px 20px;
+  }
+  .card h2{ font-family:Georgia,serif; font-size:1.25rem; margin:0 0 16px; color:var(--gold2); font-weight:600; }
+  label{ display:block; font-weight:600; font-size:.92rem; margin:16px 0 6px; }
+  label:first-of-type{ margin-top:0; }
+  input[type="text"], select{
+    width:100%; min-height:48px; padding:11px 14px; border-radius:10px;
+    background:var(--field); color:var(--field-text);
+    border:2px solid transparent; font:inherit; font-size:1rem;
+  }
+  select option{ background:#ffffff; color:#111111; }
+  input[type="text"]::placeholder{ color:#6b6b6b; }
+  input[type="text"]:focus, select:focus{ outline:none; border-color:var(--gold); }
+  .hint{ color:var(--muted); font-size:.85rem; margin:6px 2px 0; }
+  .hidden{ display:none !important; }
+  .toggle-row{
+    display:flex; align-items:center; justify-content:space-between; gap:14px;
+    margin-top:20px; padding:12px 14px; background:var(--panel2);
+    border:1px solid var(--line); border-radius:12px;
+  }
+  .toggle-row .t-label{ font-weight:600; font-size:.95rem; }
+  .toggle-row .t-sub{ color:var(--muted); font-size:.82rem; }
+  .switch{
+    flex:0 0 auto; width:58px; height:36px; border-radius:999px; cursor:pointer;
+    background:#3a3524; border:1px solid var(--line); position:relative; padding:0;
+  }
+  .switch::after{
+    content:""; position:absolute; top:4px; left:4px; width:26px; height:26px;
+    border-radius:50%; background:#cfc7ab; transition:left .18s ease, background .18s ease;
+  }
+  .switch[aria-pressed="true"]{ background:var(--gold); }
+  .switch[aria-pressed="true"]::after{ left:26px; background:#141005; }
+  .btn{
+    min-height:48px; padding:12px 20px; border-radius:12px; cursor:pointer;
+    font:inherit; font-weight:700; border:1px solid var(--line);
+    background:var(--panel2); color:var(--text);
+  }
+  .btn:active{ transform:translateY(1px); }
+  .btn-gold{
+    width:100%; margin-top:22px; background:linear-gradient(180deg,var(--gold2),var(--gold));
+    color:#141005; border-color:var(--gold); font-size:1.05rem;
+  }
+  .btn-ghost{ background:transparent; color:var(--muted); font-weight:600; }
+  .error{ color:var(--err); font-size:.9rem; margin-top:12px; min-height:1.2em; }
+  .results-head{ display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin-bottom:16px; }
+  .results-head h2{ margin:0; flex:1 1 auto; }
+  .results-head .btn{ min-height:44px; padding:9px 16px; font-size:.92rem; }
+  .empty{ color:var(--muted); text-align:center; padding:38px 16px; border:1px dashed var(--line); border-radius:14px; }
+  .bio{
+    background:var(--panel2); border:1px solid var(--line); border-radius:14px;
+    padding:16px; margin-bottom:14px;
+  }
+  .bio-top{ display:flex; align-items:center; gap:10px; margin-bottom:10px; }
+  .bio-style{ font-weight:700; color:var(--gold2); font-size:.92rem; letter-spacing:.04em; text-transform:uppercase; }
+  .badge{
+    font-size:.72rem; font-weight:700; color:#141005; background:var(--gold);
+    border-radius:999px; padding:2px 9px;
+  }
+  .bio-text{ white-space:pre-wrap; word-break:break-word; font-size:1.02rem; margin:0; }
+  .meter{ display:flex; align-items:center; gap:10px; margin-top:14px; }
+  .meter-track{ flex:1; height:6px; border-radius:999px; background:#2c2718; overflow:hidden; }
+  .meter-fill{ height:100%; background:var(--gold); border-radius:999px; }
+  .count{ color:var(--muted); font-size:.85rem; font-variant-numeric:tabular-nums; white-space:nowrap; }
+  .bio-actions{ display:flex; flex-wrap:wrap; gap:10px; margin-top:14px; }
+  .bio-actions .btn{ flex:1 1 140px; min-height:46px; }
+  .btn-copy{ background:var(--gold); color:#141005; border-color:var(--gold); }
+  footer{ text-align:center; color:var(--muted); margin-top:34px; font-size:.9rem; }
+  footer .tag{ color:var(--gold); font-family:Georgia,serif; font-style:italic; }
+  .toast{
+    position:fixed; left:50%; transform:translateX(-50%) translateY(20px);
+    bottom:calc(22px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+    background:var(--gold); color:#141005; font-weight:700;
+    padding:12px 22px; border-radius:999px; opacity:0; pointer-events:none;
+    transition:opacity .2s ease, transform .2s ease; z-index:50;
+    max-width:calc(100vw - 32px); text-align:center;
+  }
+  .toast.show{ opacity:1; transform:translateX(-50%) translateY(0); }
+  @media (prefers-reduced-motion: reduce){
+    .switch::after, .toast{ transition:none; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">Digital Creator Lab</div>
+    <h1 id="t-title">Generatore Bio Profilo</h1>
+    <p class="subtitle" id="t-subtitle">Bio pronte da copiare per TikTok, Instagram, Facebook, LinkedIn e YouTube, già entro il limite di caratteri della piattaforma.</p>
+    <div class="langbar" role="group" aria-label="Lingua / Language">
+      <button type="button" id="lang-it" aria-pressed="true">Italiano</button>
+      <button type="button" id="lang-en" aria-pressed="false">English</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <section class="card formcard" aria-labelledby="t-form-title">
+      <h2 id="t-form-title">Il tuo profilo</h2>
+
+      <label for="f-name" id="t-name-label">Nome o brand</label>
+      <input type="text" id="f-name" maxlength="60" autocomplete="off" placeholder="Es. Digital Creator Lab">
+
+      <label for="f-niche" id="t-niche-label">Nicchia</label>
+      <select id="f-niche"></select>
+      <div id="custom-niche-wrap" class="hidden">
+        <label for="f-niche-custom" id="t-niche-custom-label">La tua nicchia</label>
+        <input type="text" id="f-niche-custom" maxlength="50" autocomplete="off" placeholder="Es. miniature artigianali">
+      </div>
+
+      <label for="f-platform" id="t-platform-label">Piattaforma</label>
+      <select id="f-platform"></select>
+      <p class="hint" id="platform-hint"></p>
+
+      <label for="f-tone" id="t-tone-label">Tono</label>
+      <select id="f-tone"></select>
+
+      <label for="f-objective" id="t-objective-label">Obiettivo della bio</label>
+      <select id="f-objective"></select>
+
+      <label for="f-cta" id="t-cta-label">Link o call to action (opzionale)</label>
+      <input type="text" id="f-cta" maxlength="120" autocomplete="off" placeholder="Es. https://… oppure: Scrivimi in DM">
+      <p class="hint" id="t-cta-hint">Se inserisci un link, lo aggiungiamo alla bio; se scrivi una frase, la usiamo come invito finale.</p>
+
+      <div class="toggle-row">
+        <div>
+          <div class="t-label" id="t-emoji-label">Emoji nelle bio</div>
+          <div class="t-sub" id="t-emoji-sub">Un tocco visivo, senza esagerare</div>
+        </div>
+        <button type="button" class="switch" id="f-emoji" aria-pressed="true" aria-label="Emoji"></button>
+      </div>
+
+      <button type="button" class="btn btn-gold" id="btn-generate">Genera le bio</button>
+      <p class="error" id="form-error" role="alert"></p>
+      <button type="button" class="btn btn-ghost" id="btn-clear" style="width:100%">Cancella i dati salvati</button>
+    </section>
+
+    <section class="card" aria-labelledby="t-results-title">
+      <div class="results-head">
+        <h2 id="t-results-title">Le tue bio</h2>
+        <button type="button" class="btn hidden" id="btn-regen-all">Altre varianti</button>
+        <button type="button" class="btn hidden" id="btn-copy-all">Copia tutto</button>
+        <button type="button" class="btn hidden" id="btn-download">Scarica .txt</button>
+      </div>
+      <div id="results">
+        <div class="empty" id="t-empty">Compila nome e nicchia, poi premi «Genera le bio»: qui compariranno 6 varianti pronte da copiare.</div>
+      </div>
+    </section>
+  </div>
+
+  <footer>
+    <div class="tag">Digital Creator Lab — Discover. Create. Sell.</div>
+    <p id="t-footer-note">Strumento gratuito: le bio sono testi di partenza da personalizzare con la tua voce.</p>
+  </footer>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+  "use strict";
+
+  var PLATFORMS = {
+    tiktok:    { limit: 80,   joiner: "\n",  short: true  },
+    instagram: { limit: 150,  joiner: "\n",  short: false },
+    facebook:  { limit: 101,  joiner: "\n",  short: true  },
+    linkedin:  { limit: 220,  joiner: " | ", short: false },
+    youtube:   { limit: 1000, joiner: "\n",  short: false }
+  };
+  var PLATFORM_ORDER = ["tiktok","instagram","facebook","linkedin","youtube"];
+  var NICHE_ORDER = ["digital","creator","mixology","fitness","photo","fashion","food","travel","business","music","beauty","tech","custom"];
+  var TONE_ORDER = ["professional","friendly","motivational","fun","elegant","direct"];
+  var OBJECTIVE_ORDER = ["content","community","clients","sell","link","brand"];
+  var STYLES = ["direct","benefit","personal","minimal","question","values"];
+
+  var I18N = {
+    it: {
+      title: "Generatore Bio Profilo",
+      subtitle: "Bio pronte da copiare per TikTok, Instagram, Facebook, LinkedIn e YouTube, già entro il limite di caratteri della piattaforma.",
+      formTitle: "Il tuo profilo",
+      nameLabel: "Nome o brand", namePh: "Es. Digital Creator Lab",
+      nicheLabel: "Nicchia", nicheCustomLabel: "La tua nicchia", nicheCustomPh: "Es. miniature artigianali",
+      platformLabel: "Piattaforma",
+      platformHint: function(p, limit){ return "Limite usato per " + p + ": " + limit + " caratteri. Ogni variante resta entro il limite."; },
+      toneLabel: "Tono", objectiveLabel: "Obiettivo della bio",
+      ctaLabel: "Link o call to action (opzionale)",
+      ctaPh: "Es. https://… oppure: Scrivimi in DM",
+      ctaHint: "Se inserisci un link, lo aggiungiamo alla bio; se scrivi una frase, la usiamo come invito finale.",
+      emojiLabel: "Emoji nelle bio", emojiSub: "Un tocco visivo, senza esagerare",
+      generate: "Genera le bio", clear: "Cancella i dati salvati",
+      resultsTitle: "Le tue bio", regenAll: "Altre varianti", copyAll: "Copia tutto", download: "Scarica .txt",
+      empty: "Compila nome e nicchia, poi premi «Genera le bio»: qui compariranno 6 varianti pronte da copiare.",
+      copy: "Copia bio", newVariant: "Nuova variante",
+      copied: "Bio copiata!", copiedAll: "Tutte le bio copiate!", copyFail: "Copia non riuscita: seleziona il testo a mano.",
+      downloaded: "File .txt scaricato!", cleared: "Dati salvati cancellati.",
+      errName: "Inserisci il nome o il brand per generare le bio.",
+      errNiche: "Scrivi la tua nicchia per generare le bio.",
+      shortened: "accorciata per il limite",
+      chars: "caratteri",
+      footerNote: "Strumento gratuito: le bio sono testi di partenza da personalizzare con la tua voce.",
+      platforms: { tiktok:"TikTok", instagram:"Instagram", facebook:"Facebook", linkedin:"LinkedIn (titolo profilo)", youtube:"YouTube (descrizione canale)" },
+      niches: { digital:"prodotti digitali", creator:"contenuti per creator", mixology:"mixology e cocktail", fitness:"fitness e benessere", photo:"fotografia", fashion:"moda e stile", food:"cucina e ricette", travel:"viaggi", business:"business e imprenditoria", music:"musica", beauty:"bellezza e skincare", tech:"tecnologia", custom:"Altra nicchia…" },
+      tones: { professional:"Professionale", friendly:"Amichevole", motivational:"Motivazionale", fun:"Divertente", elegant:"Elegante", direct:"Diretto" },
+      objectives: { content:"Promuovere i miei contenuti", community:"Costruire una community", clients:"Trovare clienti", sell:"Vendere prodotti o servizi", link:"Portare le persone al link", brand:"Presentare il mio brand" },
+      styles: { direct:"Diretta", benefit:"Beneficio", personal:"Personale", minimal:"Minimal", question:"Domanda", values:"Valori" }
+    },
+    en: {
+      title: "Profile Bio Generator",
+      subtitle: "Ready-to-copy bios for TikTok, Instagram, Facebook, LinkedIn and YouTube, already within each platform's character limit.",
+      formTitle: "Your profile",
+      nameLabel: "Name or brand", namePh: "E.g. Digital Creator Lab",
+      nicheLabel: "Niche", nicheCustomLabel: "Your niche", nicheCustomPh: "E.g. handmade miniatures",
+      platformLabel: "Platform",
+      platformHint: function(p, limit){ return "Limit used for " + p + ": " + limit + " characters. Every variant stays within the limit."; },
+      toneLabel: "Tone", objectiveLabel: "Bio goal",
+      ctaLabel: "Link or call to action (optional)",
+      ctaPh: "E.g. https://… or: DM me for info",
+      ctaHint: "If you enter a link, we add it to the bio; if you write a sentence, we use it as the closing invitation.",
+      emojiLabel: "Emojis in bios", emojiSub: "A visual touch, kept tasteful",
+      generate: "Generate bios", clear: "Clear saved data",
+      resultsTitle: "Your bios", regenAll: "More variants", copyAll: "Copy all", download: "Download .txt",
+      empty: "Fill in your name and niche, then press “Generate bios”: 6 ready-to-copy variants will appear here.",
+      copy: "Copy bio", newVariant: "New variant",
+      copied: "Bio copied!", copiedAll: "All bios copied!", copyFail: "Copy failed: select the text manually.",
+      downloaded: ".txt file downloaded!", cleared: "Saved data cleared.",
+      errName: "Enter your name or brand to generate bios.",
+      errNiche: "Write your niche to generate bios.",
+      shortened: "shortened to fit",
+      chars: "characters",
+      footerNote: "Free tool: these bios are starting points to personalise with your own voice.",
+      platforms: { tiktok:"TikTok", instagram:"Instagram", facebook:"Facebook", linkedin:"LinkedIn (profile headline)", youtube:"YouTube (channel description)" },
+      niches: { digital:"digital products", creator:"creator content", mixology:"mixology and cocktails", fitness:"fitness and wellness", photo:"photography", fashion:"fashion and style", food:"food and recipes", travel:"travel", business:"business and entrepreneurship", music:"music", beauty:"beauty and skincare", tech:"technology", custom:"Another niche…" },
+      tones: { professional:"Professional", friendly:"Friendly", motivational:"Motivational", fun:"Fun", elegant:"Elegant", direct:"Direct" },
+      objectives: { content:"Promote my content", community:"Build a community", clients:"Find clients", sell:"Sell products or services", link:"Send people to my link", brand:"Introduce my brand" },
+      styles: { direct:"Direct", benefit:"Benefit", personal:"Personal", minimal:"Minimal", question:"Question", values:"Values" }
+    }
+  };
+
+  var COPY = {
+    it: {
+      role: ["{name} • {niche}", "{name} — {niche}", "{niche} | {name}"],
+      personal: ["Sono {name} e mi occupo di {niche}", "Ciao, sono {name}: creo contenuti su {niche}", "{name} qui — parlo di {niche} ogni settimana"],
+      question: ["Vuoi migliorare in {niche}?", "Cerchi idee nuove su {niche}?", "Ti interessa {niche}? Sei nel posto giusto"],
+      value: {
+        content: ["Idee e consigli pratici su {niche}, passo dopo passo", "Nuovi contenuti su {niche} ogni settimana", "Spunti utili su {niche}, spiegati in modo semplice"],
+        community: ["Una community per chi ama {niche}", "Condividiamo esperienze e idee su {niche}", "Qui si parla di {niche}, insieme"],
+        clients: ["Aiuto chi cerca {niche} a scegliere con chiarezza", "Consulenza e servizi in ambito {niche}", "Soluzioni su misura in ambito {niche}"],
+        sell: ["Prodotti e risorse su {niche}, pronti da usare", "Scopri le mie risorse dedicate a {niche}", "Strumenti pratici per chi lavora con {niche}"],
+        link: ["Risorse gratuite e novità su {niche}", "Tutto quello che creo su {niche}, in un unico posto", "Aggiornamenti e risorse su {niche}"],
+        brand: ["Costruisco un brand dedicato a {niche}", "La casa di chi crea contenuti su {niche}", "Identità, contenuti e progetti su {niche}"]
+      },
+      shortValue: {
+        content: ["Consigli pratici ogni settimana", "Nuove idee ogni settimana", "Spunti semplici e utili"],
+        community: ["Community di appassionati", "Idee ed esperienze condivise", "Parliamone insieme"],
+        clients: ["Consulenza su misura", "Ti aiuto a scegliere bene", "Servizi e consulenza"],
+        sell: ["Risorse pronte da usare", "Strumenti pratici per te", "Prodotti digitali utili"],
+        link: ["Risorse gratuite per te", "Tutto in un unico posto", "Novità e risorse gratuite"],
+        brand: ["Un brand in crescita", "Contenuti e progetti", "La nostra storia, ogni giorno"]
+      },
+      tone: {
+        professional: ["Metodo, qualità e attenzione ai dettagli", "Approccio serio e trasparente", "Competenza e cura in ogni progetto"],
+        friendly: ["Qui sei il benvenuto, sempre", "Tono semplice, zero complicazioni", "Parliamone come tra amici"],
+        motivational: ["Un passo alla volta, senza fermarsi", "Costanza prima di tutto", "Si cresce facendo, ogni giorno"],
+        fun: ["Serietà sì, noia mai", "Un sorriso in ogni contenuto", "Qui ci si diverte imparando"],
+        elegant: ["Essenziale, curato, senza eccessi", "Stile sobrio e contenuti di valore", "La qualità si vede nei dettagli"],
+        direct: ["Dritto al punto, senza fronzoli", "Solo ciò che serve davvero", "Chiarezza prima di tutto"]
+      },
+      ctaDefault: {
+        content: "Seguimi per i prossimi contenuti",
+        community: "Unisciti alla conversazione",
+        clients: "Scrivimi in DM per info",
+        sell: "Scopri le risorse dal link",
+        link: "Trovi tutto dal link qui sotto",
+        brand: "Segui il progetto"
+      },
+      ctaShort: {
+        content: "Seguimi per saperne di più",
+        community: "Unisciti a noi",
+        clients: "Scrivimi in DM",
+        sell: "Link in bio",
+        link: "Link in bio",
+        brand: "Segui il progetto"
+      }
+    },
+    en: {
+      role: ["{name} • {niche}", "{name} — {niche}", "{niche} | {name}"],
+      personal: ["I'm {name} and I work in {niche}", "Hi, I'm {name}: I create content about {niche}", "{name} here — talking about {niche} every week"],
+      question: ["Want to get better at {niche}?", "Looking for fresh ideas on {niche}?", "Into {niche}? You're in the right place"],
+      value: {
+        content: ["Practical ideas and tips on {niche}, step by step", "New content about {niche} every week", "Useful insights on {niche}, explained simply"],
+        community: ["A community for people who love {niche}", "Sharing experiences and ideas about {niche}", "This is where we talk about {niche}, together"],
+        clients: ["I help people looking into {niche} choose with clarity", "Consulting and services in {niche}", "Tailored solutions in {niche}"],
+        sell: ["Products and resources on {niche}, ready to use", "Discover my resources dedicated to {niche}", "Practical tools for people working with {niche}"],
+        link: ["Free resources and updates on {niche}", "Everything I create about {niche}, in one place", "Updates and resources on {niche}"],
+        brand: ["Building a brand dedicated to {niche}", "Home for people creating content about {niche}", "Identity, content and projects in {niche}"]
+      },
+      shortValue: {
+        content: ["Practical tips every week", "Fresh ideas every week", "Simple, useful insights"],
+        community: ["A community of enthusiasts", "Shared ideas and experiences", "Let's talk about it together"],
+        clients: ["Tailored consulting", "I help you choose well", "Services and consulting"],
+        sell: ["Ready-to-use resources", "Practical tools for you", "Useful digital products"],
+        link: ["Free resources for you", "Everything in one place", "News and free resources"],
+        brand: ["A growing brand", "Content and projects", "Our story, every day"]
+      },
+      tone: {
+        professional: ["Method, quality and attention to detail", "A serious, transparent approach", "Expertise and care in every project"],
+        friendly: ["You're always welcome here", "Simple words, zero complications", "Let's talk like friends"],
+        motivational: ["One step at a time, never stopping", "Consistency above all", "We grow by doing, every day"],
+        fun: ["Serious work, never boring", "A smile in every post", "Learning while having fun"],
+        elegant: ["Essential, refined, no excess", "Understated style, valuable content", "Quality shows in the details"],
+        direct: ["Straight to the point, no fluff", "Only what truly matters", "Clarity above all"]
+      },
+      ctaDefault: {
+        content: "Follow me for what's next",
+        community: "Join the conversation",
+        clients: "DM me for info",
+        sell: "Find my resources via the link",
+        link: "Everything is in the link below",
+        brand: "Follow the project"
+      },
+      ctaShort: {
+        content: "Follow for more",
+        community: "Join us",
+        clients: "DM me",
+        sell: "Link in bio",
+        link: "Link in bio",
+        brand: "Follow the project"
+      }
+    }
+  };
+
+  var EMOJIS = ["✨", "📌", "💡", "🌟"];
+  var STORE_KEY = "generatore-bio-profilo-v1";
+
+  var state = {
+    lang: "it",
+    emoji: true,
+    seed: 0,
+    results: [] // {style, offset, text, shortened}
+  };
+
+  function $(id){ return document.getElementById(id); }
+  var els = {
+    name: $("f-name"), niche: $("f-niche"), nicheCustom: $("f-niche-custom"),
+    customWrap: $("custom-niche-wrap"), platform: $("f-platform"),
+    tone: $("f-tone"), objective: $("f-objective"), cta: $("f-cta"),
+    emoji: $("f-emoji"), error: $("form-error"), results: $("results"),
+    platformHint: $("platform-hint"), toast: $("toast"),
+    regenAll: $("btn-regen-all"), copyAll: $("btn-copy-all"), download: $("btn-download")
+  };
+
+  function t(){ return I18N[state.lang]; }
+
+  function fillSelect(select, order, labels){
+    var current = select.value;
+    select.innerHTML = "";
+    order.forEach(function(key){
+      var opt = document.createElement("option");
+      opt.value = key;
+      opt.textContent = labels[key];
+      select.appendChild(opt);
+    });
+    if (order.indexOf(current) !== -1) select.value = current;
+  }
+
+  function applyLanguage(){
+    var d = t();
+    document.documentElement.lang = state.lang;
+    document.title = d.title + " — Digital Creator Lab";
+    $("t-title").textContent = d.title;
+    $("t-subtitle").textContent = d.subtitle;
+    $("t-form-title").textContent = d.formTitle;
+    $("t-name-label").textContent = d.nameLabel;
+    els.name.placeholder = d.namePh;
+    $("t-niche-label").textContent = d.nicheLabel;
+    $("t-niche-custom-label").textContent = d.nicheCustomLabel;
+    els.nicheCustom.placeholder = d.nicheCustomPh;
+    $("t-platform-label").textContent = d.platformLabel;
+    $("t-tone-label").textContent = d.toneLabel;
+    $("t-objective-label").textContent = d.objectiveLabel;
+    $("t-cta-label").textContent = d.ctaLabel;
+    els.cta.placeholder = d.ctaPh;
+    $("t-cta-hint").textContent = d.ctaHint;
+    $("t-emoji-label").textContent = d.emojiLabel;
+    $("t-emoji-sub").textContent = d.emojiSub;
+    $("btn-generate").textContent = d.generate;
+    $("btn-clear").textContent = d.clear;
+    $("t-results-title").textContent = d.resultsTitle;
+    els.regenAll.textContent = d.regenAll;
+    els.copyAll.textContent = d.copyAll;
+    els.download.textContent = d.download;
+    $("t-footer-note").textContent = d.footerNote;
+    $("lang-it").setAttribute("aria-pressed", state.lang === "it" ? "true" : "false");
+    $("lang-en").setAttribute("aria-pressed", state.lang === "en" ? "true" : "false");
+    fillSelect(els.niche, NICHE_ORDER, d.niches);
+    fillSelect(els.platform, PLATFORM_ORDER, d.platforms);
+    fillSelect(els.tone, TONE_ORDER, d.tones);
+    fillSelect(els.objective, OBJECTIVE_ORDER, d.objectives);
+    updatePlatformHint();
+    updateCustomWrap();
+    if (state.results.length) renderResults();
+    else els.results.innerHTML = '<div class="empty">' + escapeHtml(d.empty) + "</div>";
+  }
+
+  function updatePlatformHint(){
+    var p = els.platform.value || "tiktok";
+    els.platformHint.textContent = t().platformHint(t().platforms[p], PLATFORMS[p].limit);
+  }
+  function updateCustomWrap(){
+    els.customWrap.classList.toggle("hidden", els.niche.value !== "custom");
+  }
+
+  function escapeHtml(s){
+    return String(s).replace(/[&<>"']/g, function(c){
+      return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+    });
+  }
+
+  function nicheText(){
+    if (els.niche.value === "custom") return els.nicheCustom.value.trim();
+    return t().niches[els.niche.value] || "";
+  }
+
+  function fill(template, name, niche){
+    return template.split("{name}").join(name).split("{niche}").join(niche);
+  }
+  function pick(arr, i){ return arr[((i % arr.length) + arr.length) % arr.length]; }
+
+  function isLink(s){
+    return /^(https?:\/\/|www\.)/i.test(s) || /^[^\s]+\.[a-z]{2,}(\/\S*)?$/i.test(s);
+  }
+
+  function buildBio(style, offset){
+    var c = COPY[state.lang];
+    var name = els.name.value.trim();
+    var niche = nicheText();
+    var platform = PLATFORMS[els.platform.value];
+    var objective = els.objective.value;
+    var tone = els.tone.value;
+    var i = offset;
+
+    var role = fill(pick(c.role, i), name, niche);
+    var personal = fill(pick(c.personal, i), name, niche);
+    var question = fill(pick(c.question, i), name, niche);
+    var value = fill(pick(platform.short ? c.shortValue[objective] : c.value[objective], i), name, niche);
+    var value2 = fill(pick(platform.short ? c.shortValue[objective] : c.value[objective], i + 1), name, niche);
+    var toneLine = pick(c.tone[tone], i);
+
+    var ctaInput = els.cta.value.trim();
+    var ctaLine = "";
+    if (ctaInput && isLink(ctaInput)){
+      ctaLine = (platform.short ? c.ctaShort[objective] : c.ctaDefault[objective]) + ": " + ctaInput;
+      if (platform.short && ctaLine.length > 45) ctaLine = ctaInput;
+    } else if (ctaInput){
+      ctaLine = ctaInput;
+    } else {
+      ctaLine = platform.short ? c.ctaShort[objective] : c.ctaDefault[objective];
+    }
+
+    var lines;
+    switch(style){
+      case "direct":   lines = [role, value, ctaLine]; break;
+      case "benefit":  lines = [value, toneLine, ctaLine]; break;
+      case "personal": lines = [personal, toneLine, ctaLine]; break;
+      case "minimal":  lines = [name, niche, ctaLine]; break;
+      case "question": lines = [question, value, ctaLine]; break;
+      default:         lines = [toneLine, value2, ctaLine]; break; // values
+    }
+
+    if (state.emoji){
+      lines = lines.map(function(line, idx){
+        if (idx === lines.length - 1) return "👉 " + line;
+        if (style === "minimal" && idx < 2) return line;
+        return pick(EMOJIS, i + idx) + " " + line;
+      });
+    }
+
+    return fit(lines, platform);
+  }
+
+  function fit(lines, platform){
+    var shortened = false;
+    var work = lines.slice();
+    function joined(){ return work.join(platform.joiner); }
+    // Drop middle lines first, keeping the opening line and the CTA.
+    while (joined().length > platform.limit && work.length > 2){
+      work.splice(work.length - 2, 1);
+      shortened = true;
+    }
+    while (joined().length > platform.limit && work.length > 1){
+      work.splice(0, 1);
+      shortened = true;
+    }
+    var text = joined();
+    if (text.length > platform.limit){
+      var cut = text.slice(0, platform.limit - 1);
+      var lastSpace = cut.lastIndexOf(" ");
+      if (lastSpace > platform.limit * 0.6) cut = cut.slice(0, lastSpace);
+      text = cut.replace(/[\s|•—-]+$/, "") + "…";
+      shortened = true;
+    }
+    return { text: text, shortened: shortened };
+  }
+
+  function validate(){
+    if (!els.name.value.trim()){
+      els.error.textContent = t().errName;
+      els.name.focus();
+      return false;
+    }
+    if (!nicheText()){
+      els.error.textContent = t().errNiche;
+      els.nicheCustom.focus();
+      return false;
+    }
+    els.error.textContent = "";
+    return true;
+  }
+
+  function generateAll(){
+    if (!validate()) return;
+    state.results = STYLES.map(function(style, idx){
+      var offset = state.seed + idx;
+      var built = buildBio(style, offset);
+      return { style: style, offset: offset, text: built.text, shortened: built.shortened };
+    });
+    renderResults();
+    save();
+  }
+
+  function renderResults(){
+    var d = t();
+    var limit = PLATFORMS[els.platform.value].limit;
+    var has = state.results.length > 0;
+    els.regenAll.classList.toggle("hidden", !has);
+    els.copyAll.classList.toggle("hidden", !has);
+    els.download.classList.toggle("hidden", !has);
+    if (!has){
+      els.results.innerHTML = '<div class="empty">' + escapeHtml(d.empty) + "</div>";
+      return;
+    }
+    els.results.innerHTML = state.results.map(function(r, idx){
+      var len = r.text.length;
+      var pct = Math.min(100, Math.round(len / limit * 100));
+      return '<article class="bio">' +
+        '<div class="bio-top"><span class="bio-style">' + escapeHtml(d.styles[r.style]) + "</span>" +
+        (r.shortened ? '<span class="badge">' + escapeHtml(d.shortened) + "</span>" : "") +
+        "</div>" +
+        '<p class="bio-text">' + escapeHtml(r.text) + "</p>" +
+        '<div class="meter"><div class="meter-track"><div class="meter-fill" style="width:' + pct + '%"></div></div>' +
+        '<span class="count">' + len + " / " + limit + " " + escapeHtml(d.chars) + "</span></div>" +
+        '<div class="bio-actions">' +
+        '<button type="button" class="btn btn-copy" data-copy="' + idx + '">' + escapeHtml(d.copy) + "</button>" +
+        '<button type="button" class="btn" data-regen="' + idx + '">' + escapeHtml(d.newVariant) + "</button>" +
+        "</div></article>";
+    }).join("");
+  }
+
+  var toastTimer = null;
+  function toast(msg){
+    els.toast.textContent = msg;
+    els.toast.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ els.toast.classList.remove("show"); }, 2400);
+  }
+
+  function copyText(text, okMsg){
+    function fallback(){
+      var ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      var ok = false;
+      try { ok = document.execCommand("copy"); } catch(e){ ok = false; }
+      document.body.removeChild(ta);
+      toast(ok ? okMsg : t().copyFail);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(function(){ toast(okMsg); }, fallback);
+    } else {
+      fallback();
+    }
+  }
+
+  function allText(){
+    var d = t();
+    return state.results.map(function(r){
+      return "— " + d.styles[r.style] + " —\n" + r.text;
+    }).join("\n\n");
+  }
+
+  function save(){
+    try {
+      localStorage.setItem(STORE_KEY, JSON.stringify({
+        lang: state.lang, emoji: state.emoji, seed: state.seed,
+        name: els.name.value, niche: els.niche.value, nicheCustom: els.nicheCustom.value,
+        platform: els.platform.value, tone: els.tone.value,
+        objective: els.objective.value, cta: els.cta.value,
+        results: state.results
+      }));
+    } catch(e){ /* salvataggio non disponibile: l'app continua a funzionare */ }
+  }
+
+  function restore(){
+    var raw = null;
+    try { raw = localStorage.getItem(STORE_KEY); } catch(e){ raw = null; }
+    if (!raw) return;
+    var data;
+    try { data = JSON.parse(raw); } catch(e){ return; }
+    if (!data || typeof data !== "object") return;
+    if (data.lang === "en" || data.lang === "it") state.lang = data.lang;
+    if (typeof data.emoji === "boolean") state.emoji = data.emoji;
+    if (typeof data.seed === "number") state.seed = data.seed;
+    els.name.value = typeof data.name === "string" ? data.name : "";
+    els.nicheCustom.value = typeof data.nicheCustom === "string" ? data.nicheCustom : "";
+    els.cta.value = typeof data.cta === "string" ? data.cta : "";
+    applyLanguage();
+    if (NICHE_ORDER.indexOf(data.niche) !== -1) els.niche.value = data.niche;
+    if (PLATFORM_ORDER.indexOf(data.platform) !== -1) els.platform.value = data.platform;
+    if (TONE_ORDER.indexOf(data.tone) !== -1) els.tone.value = data.tone;
+    if (OBJECTIVE_ORDER.indexOf(data.objective) !== -1) els.objective.value = data.objective;
+    if (Array.isArray(data.results)){
+      state.results = data.results.filter(function(r){
+        return r && STYLES.indexOf(r.style) !== -1 && typeof r.text === "string";
+      }).map(function(r){
+        return { style: r.style, offset: typeof r.offset === "number" ? r.offset : 0,
+                 text: r.text, shortened: !!r.shortened };
+      });
+    }
+    els.emoji.setAttribute("aria-pressed", state.emoji ? "true" : "false");
+    updatePlatformHint();
+    updateCustomWrap();
+    renderResults();
+  }
+
+  // Events
+  $("btn-generate").addEventListener("click", function(){
+    state.seed += 1;
+    generateAll();
+  });
+  els.regenAll.addEventListener("click", function(){
+    state.seed += 3;
+    generateAll();
+  });
+  els.copyAll.addEventListener("click", function(){
+    if (state.results.length) copyText(allText(), t().copiedAll);
+  });
+  els.download.addEventListener("click", function(){
+    if (!state.results.length) return;
+    var blob = new Blob([allText() + "\n"], { type: "text/plain;charset=utf-8" });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url;
+    a.download = "bio-" + els.platform.value + ".txt";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 500);
+    toast(t().downloaded);
+  });
+  els.results.addEventListener("click", function(ev){
+    var copyBtn = ev.target.closest("[data-copy]");
+    var regenBtn = ev.target.closest("[data-regen]");
+    if (copyBtn){
+      var r = state.results[Number(copyBtn.getAttribute("data-copy"))];
+      if (r) copyText(r.text, t().copied);
+    } else if (regenBtn){
+      if (!validate()) return;
+      var idx = Number(regenBtn.getAttribute("data-regen"));
+      var cur = state.results[idx];
+      if (!cur) return;
+      var offset = cur.offset + 3;
+      var built = buildBio(cur.style, offset);
+      state.results[idx] = { style: cur.style, offset: offset, text: built.text, shortened: built.shortened };
+      renderResults();
+      save();
+    }
+  });
+  els.emoji.addEventListener("click", function(){
+    state.emoji = !state.emoji;
+    els.emoji.setAttribute("aria-pressed", state.emoji ? "true" : "false");
+    save();
+  });
+  $("lang-it").addEventListener("click", function(){ setLang("it"); });
+  $("lang-en").addEventListener("click", function(){ setLang("en"); });
+  function setLang(lang){
+    if (state.lang === lang) return;
+    state.lang = lang;
+    applyLanguage();
+    if (state.results.length && els.name.value.trim() && nicheText()){
+      state.results = state.results.map(function(r){
+        var built = buildBio(r.style, r.offset);
+        return { style: r.style, offset: r.offset, text: built.text, shortened: built.shortened };
+      });
+      renderResults();
+    }
+    save();
+  }
+  els.niche.addEventListener("change", function(){ updateCustomWrap(); save(); });
+  els.platform.addEventListener("change", function(){ updatePlatformHint(); save(); });
+  [els.name, els.nicheCustom, els.cta].forEach(function(el){
+    el.addEventListener("input", save);
+  });
+  [els.tone, els.objective].forEach(function(el){
+    el.addEventListener("change", save);
+  });
+  $("btn-clear").addEventListener("click", function(){
+    try { localStorage.removeItem(STORE_KEY); } catch(e){}
+    els.name.value = ""; els.nicheCustom.value = ""; els.cta.value = "";
+    els.niche.value = NICHE_ORDER[0];
+    els.platform.value = PLATFORM_ORDER[0];
+    els.tone.value = TONE_ORDER[0];
+    els.objective.value = OBJECTIVE_ORDER[0];
+    state.results = [];
+    state.seed = 0;
+    els.error.textContent = "";
+    updatePlatformHint();
+    updateCustomWrap();
+    renderResults();
+    toast(t().cleared);
+  });
+
+  // Init: defaults, then restore saved preferences/last generation.
+  els.emoji.setAttribute("aria-pressed", "true");
+  applyLanguage();
+  els.platform.value = "instagram";
+  updatePlatformHint();
+  restore();
+})();
+</script>
+</body>
+</html>
